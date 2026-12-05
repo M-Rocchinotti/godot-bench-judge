@@ -20,11 +20,23 @@ static func read_json(path: String) -> Dictionary:
 	return json.data
 
 
-## Loads one run folder. Returns {"label", "value", "valid", "problems",
-## "windows", "source"}; "value" is the mean frame time in ms and "source"
-## is "summary", "csv" or "" (nothing usable found).
+## The number at the end of a run name ("A-12" -> 12, "run3" -> 3), or -1.
+static func run_number(run_name: String) -> int:
+	var start: int = run_name.length()
+	while start > 0 and run_name[start - 1] >= "0" and run_name[start - 1] <= "9":
+		start -= 1
+	if start == run_name.length():
+		return -1
+	return run_name.substr(start).to_int()
+
+
+## Loads one run folder. Returns {"label", "number", "value", "valid",
+## "problems", "windows", "source"}; "number" is the run number from the
+## folder name (-1 if it has none), "value" is the mean frame time in ms and
+## "source" is "summary", "csv" or "" (nothing usable found).
 static func load_run(dir: String, window_s: float = 5.0, budgets: Array = [33.3, 16.7]) -> Dictionary:
-	var run := {"label": dir.get_file(), "value": 0.0, "valid": false, "problems": [], "windows": {}, "source": ""}
+	var run := {"label": dir.get_file(), "number": run_number(dir.get_file()), "value": 0.0, "valid": false,
+		"problems": [], "windows": {}, "source": ""}
 	var summary: Dictionary = read_json(dir.path_join("summary.json"))
 	if not summary.is_empty():
 		var stats: Dictionary = summary.get("stats", {})
@@ -77,8 +89,9 @@ static func run_dirs(dir: String) -> PackedStringArray:
 	if FileAccess.file_exists(dir.path_join("summary.json")) or FileAccess.file_exists(dir.path_join("frames.csv")):
 		out.append(dir)
 		return out
-	var subs: PackedStringArray = DirAccess.get_directories_at(dir)
-	subs.sort()
+	var subs: Array = Array(DirAccess.get_directories_at(dir))
+	# Natural order, so run10 comes after run2.
+	subs.sort_custom(func(x: String, y: String) -> bool: return x.naturalnocasecmp_to(y) < 0)
 	for sub in subs:
 		var path: String = dir.path_join(sub)
 		if FileAccess.file_exists(path.path_join("summary.json")) or FileAccess.file_exists(path.path_join("frames.csv")):
@@ -107,12 +120,41 @@ static func judge_runs(a_runs: Array, b_runs: Array, options: Dictionary = {}) -
 		else:
 			excluded.append("B %s: %s" % [run["label"], "; ".join(PackedStringArray(run["problems"]))])
 	var result: Dictionary = Stats.judge(a, b, options)
+	var pairing: Dictionary = pair_runs(a_runs, b_runs)
+	result["pairs"] = pairing["pairs"]
+	result["wins_b"] = pairing["wins_b"]
 	result["a_values"] = Array(a)
 	result["b_values"] = Array(b)
 	result["a_windows"] = Stats.pool_windows(a_windows)
 	result["b_windows"] = Stats.pool_windows(b_windows)
 	result["excluded"] = excluded
 	return result
+
+
+## Pairs run A-n with run B-n by run number (position in the list + 1 for
+## runs without a number) and counts the pairs in which B was faster. A pair
+## is skipped when either run is not valid or missing.
+## Returns {"pairs": int, "wins_b": int}.
+static func pair_runs(a_runs: Array, b_runs: Array) -> Dictionary:
+	var a_by_number := {}
+	for i in a_runs.size():
+		if a_runs[i]["valid"]:
+			a_by_number[_number_of(a_runs[i], i)] = float(a_runs[i]["value"])
+	var pairs: int = 0
+	var wins: int = 0
+	for i in b_runs.size():
+		var number: int = _number_of(b_runs[i], i)
+		if not b_runs[i]["valid"] or not a_by_number.has(number):
+			continue
+		pairs += 1
+		if float(b_runs[i]["value"]) < a_by_number[number]:
+			wins += 1
+	return {"pairs": pairs, "wins_b": wins}
+
+
+static func _number_of(run: Dictionary, index: int) -> int:
+	var number: int = int(run.get("number", -1))
+	return number if number >= 0 else index + 1
 
 
 ## Plain-text report of a judge_runs() result.
@@ -127,7 +169,7 @@ static func format_report(result: Dictionary) -> String:
 	lines.append("delta    %+.2f ms (%+.1f %%)" % [result["delta_ms"], result["delta_pct"]])
 	lines.append("noise    %.2f ms (sd of A's runs)" % result["noise_ms"])
 	lines.append("welch    t = %.3f, df = %.1f, p = %.4f" % [result["t"], result["df"], result["p"]])
-	lines.append("pairs    B faster in %d of %d (in run order)" % [result["wins_b"], result["pairs"]])
+	lines.append("pairs    B faster in %d of %d (A-n vs B-n)" % [result["wins_b"], result["pairs"]])
 	var aw: Dictionary = result.get("a_windows", {})
 	var bw: Dictionary = result.get("b_windows", {})
 	var keys: Array = aw.get("over", {}).keys()

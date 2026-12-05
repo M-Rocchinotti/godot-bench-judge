@@ -13,7 +13,6 @@ extends SceneTree
 ## Exit codes: 0 verdict printed, 1 SLOWER with --fail-on-slower, 2 usage error.
 
 const Results = preload("res://addons/bench_judge/core/bench_results.gd")
-const Spec = preload("res://addons/bench_judge/core/bench_spec.gd")
 
 
 func _init() -> void:
@@ -31,9 +30,17 @@ func _main(args: PackedStringArray) -> int:
 		elif arg == "--fail-on-slower":
 			fail_on_slower = true
 		elif arg.begins_with("--min-runs="):
-			options["min_runs"] = Spec.find_arg(PackedStringArray([arg]), "--min-runs=").to_int()
+			var min_runs: String = arg.trim_prefix("--min-runs=")
+			if not min_runs.is_valid_int() or min_runs.to_int() < 2:
+				printerr("--min-runs must be a whole number of at least 2, not '%s'" % min_runs)
+				return 2
+			options["min_runs"] = min_runs.to_int()
 		elif arg.begins_with("--alpha="):
-			options["alpha"] = Spec.find_arg(PackedStringArray([arg]), "--alpha=").to_float()
+			var alpha: String = arg.trim_prefix("--alpha=")
+			if not alpha.is_valid_float() or alpha.to_float() <= 0.0 or alpha.to_float() >= 1.0:
+				printerr("--alpha must be a number between 0 and 1 (exclusive), not '%s'" % alpha)
+				return 2
+			options["alpha"] = alpha.to_float()
 		elif arg.begins_with("--"):
 			printerr("unknown option " + arg)
 			return 2
