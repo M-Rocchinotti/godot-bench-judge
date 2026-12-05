@@ -14,18 +14,29 @@ All notable changes to this project are listed here. The format follows
   waits for a ready condition (seconds, N frames over an FPS floor, or a signal),
   skips the warmup, logs every frame (`Time.get_ticks_usec()` deltas) plus
   Performance monitors to `frames.csv`, saves PNGs at route marks and writes
-  `summary.json`. Exit codes 0 / 3 / 2.
-- Config overrides as JSON: project settings, autoload properties (applied
-  before the main scene's `_ready()`), root viewport, extra command-line
-  arguments; every write is read back and restored after the run.
+  `summary.json`. Exit codes 0 valid / 3 not valid / 2 bad spec or route /
+  4 output not written. The signal ready mode connects as the node enters
+  the tree, so a signal emitted in the scene's own `_ready()` is caught.
+- Config overrides as JSON: autoload properties (applied before the main
+  scene's `_ready()`), root viewport, extra command-line arguments, and the
+  project settings that can change at runtime, which are set on their live
+  object (root viewport or `Engine`); startup-only engine settings are
+  refused, fractions for whole-number properties are refused, every write is
+  read back from the live object and restored after the run, and autoloads
+  that ran `_ready()` before the runner are reported as warnings.
+- Enabling the plugin puts `BenchRunner` and `BenchRecorder` at the top of
+  the autoload list.
+- `BenchRecorder` options `--bench-vsync=on|off` and `--bench-max-fps=N`; the
+  dock records with vsync off and no frame limit, like the runs.
 - Statistics in GDScript: mean, sd, percentiles, Welch's t-test with an exact
   p-value, the A/B verdict (FASTER / SLOWER / NEUTRAL / NEED MORE RUNS) and
   "windows over budget" (share of 5 s windows over 33.3 / 16.7 ms).
 - Editor dock with a Liquid Glass theme: record a route, run A and B
   alternately N times, show the verdict; "Reduce transparency" switch.
-- Command-line judge `cli/judge_cli.gd` with `--json` and `--fail-on-slower`.
-- Demo scene (camera flight over a grid of meshes), a recorded demo route and
-  five example configs.
-- Tests: `tests/run_tests.gd` (headless Godot, 331 checks including an
+- Command-line judge `cli/judge_cli.gd` with `--json`, `--fail-on-slower` and
+  checked `--min-runs` / `--alpha`; A and B runs are paired by run number.
+- Demo scene (camera flight over a grid of meshes), a hand-written demo route
+  and six example configs.
+- Tests: `tests/run_tests.gd` (headless Godot, 386 checks including an
   end-to-end runner test), a Python reference of the statistics with golden
   values, and `tests/check_gd.py`, a static check for GDScript files.
