@@ -13,6 +13,11 @@ extends RefCounted
 ## Every mode takes "timeout_s" (default 60, 0 = none). The same can be given
 ## as a short string: "none", "seconds:5", "frames:30:20", "frames:30:20:90",
 ## "signal:/root/Main:world_ready", "signal:/root/Main:world_ready:90".
+##
+## For the "signal" mode, call watch(tree) as early as possible (an autoload's
+## _ready() is early enough): it connects as soon as the node enters the
+## tree, before the node's own _ready(), so a signal emitted in _ready() is
+## not missed.
 
 enum State { WAITING, READY, TIMEOUT }
 
@@ -28,6 +33,7 @@ var problem: String = ""
 
 var _signal_fired: bool = false
 var _connected: bool = false
+var _watched_tree: SceneTree = null
 
 
 func _init(ready_config: Dictionary = {"mode": "none"}) -> void:
@@ -68,18 +74,52 @@ func update(frame_ms: float, tree: SceneTree = null) -> State:
 		if problem.is_empty():
 			problem = "ready condition not met within %.1f s" % timeout_s
 		state = State.TIMEOUT
+	if state != State.WAITING:
+		stop_watching()
 	return state
+
+
+## Signal mode: connects to the node now if it exists, otherwise as soon as
+## it enters the tree (SceneTree.node_added fires before the node's _ready()).
+func watch(tree: SceneTree) -> void:
+	if str(config.get("mode", "")) != "signal" or tree == null or _connected:
+		return
+	_try_connect(tree)
+	if _connected or state != State.WAITING:
+		return
+	_watched_tree = tree
+	if not tree.node_added.is_connected(_on_node_added):
+		tree.node_added.connect(_on_node_added)
+
+
+func stop_watching() -> void:
+	if _watched_tree != null and _watched_tree.node_added.is_connected(_on_node_added):
+		_watched_tree.node_added.disconnect(_on_node_added)
+	_watched_tree = null
+
+
+## The configured node as an absolute path string ("/root/Main").
+func target_path() -> String:
+	var path: String = str(config.get("node", ""))
+	return path if path.begins_with("/") else "/root/" + path
+
+
+func _on_node_added(node: Node) -> void:
+	if _connected or str(node.get_path()) != target_path():
+		return
+	_connect_to(node)
+	stop_watching()
 
 
 func _try_connect(tree: SceneTree) -> void:
 	# "/root/X" is looked up relative to the root, which also works before
 	# the root window has entered the tree.
-	var path: String = str(config.get("node", ""))
-	if path.begins_with("/root/"):
-		path = path.trim_prefix("/root/")
-	var node: Node = tree.root.get_node_or_null(NodePath(path))
-	if node == null:
-		return  # the scene may not be loaded yet; try again next frame
+	var node: Node = tree.root.get_node_or_null(NodePath(target_path().trim_prefix("/root/")))
+	if node != null:
+		_connect_to(node)  # otherwise the scene may not be loaded yet
+
+
+func _connect_to(node: Node) -> void:
 	_connected = true
 	var signal_name: String = str(config.get("signal", ""))
 	if not node.has_signal(signal_name):
