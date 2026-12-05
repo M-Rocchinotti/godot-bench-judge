@@ -13,9 +13,11 @@ extends Node
 ##   4. skips warmup_s seconds, then logs every frame's time
 ##      (Time.get_ticks_usec() deltas) and Performance monitors,
 ##   5. saves a PNG at every route mark,
-##   6. writes frames.csv and summary.json to out_dir and quits
-##      (exit code 0 = valid run, 3 = run finished but is not valid,
-##      2 = the spec could not be used).
+##   6. writes frames.csv and summary.json to out_dir and quits.
+##
+## Exit codes: 0 = valid run, 3 = run finished but is not valid, 2 = the spec
+## could not be used (bad spec, route missing or broken), 4 = frames.csv or
+## summary.json could not be written (takes precedence over the others).
 
 signal finished(summary: Dictionary)
 
@@ -32,9 +34,16 @@ const CSV_COLUMNS = ["ms", "frame", "t_s", "route_frame", "draw_calls", "objects
 
 enum Phase { IDLE, WAITING, RUNNING, FINISHING, DONE }
 
+const EXIT_VALID := 0
+const EXIT_BAD_SPEC := 2
+const EXIT_NOT_VALID := 3
+const EXIT_WRITE_FAILED := 4
+
 var phase: Phase = Phase.IDLE
 var spec: Dictionary = {}
 var last_summary: Dictionary = {}
+## The exit code of the last finished run (see the codes above).
+var exit_code: int = EXIT_VALID
 
 var _route: Route = null
 var _events: Array = []
@@ -45,6 +54,8 @@ var _ready_check: Ready = null
 var _config_result: Dictionary = {}
 var _pending_autoloads: Dictionary = {}
 var _problems: Array = []
+var _warnings: Array = []
+var _bad_spec: bool = false
 var _shots: Array = []
 var _pending_shots: int = 0
 var _skip_next_frame: bool = false
@@ -117,6 +128,8 @@ func start(raw_spec: Dictionary) -> String:
 	if not str(parsed_ready["error"]).is_empty():
 		return _abort("ready: " + str(parsed_ready["error"]))
 	_ready_check = Ready.new(parsed_ready["ready"])
+	# Before the main scene is added, so a signal emitted in its _ready() is seen.
+	_ready_check.watch(get_tree())
 	_apply_config()
 	Engine.max_fps = int(spec["max_fps"])
 	if not spec["vsync"]:
@@ -151,6 +164,9 @@ func _reset() -> void:
 	_config_result = Config.new_result()
 	_pending_autoloads = {}
 	_problems = []
+	_warnings = []
+	_bad_spec = false
+	exit_code = EXIT_VALID
 	_shots = []
 	_pending_shots = 0
 	_skip_next_frame = false
@@ -176,12 +192,15 @@ func _reset() -> void:
 func _apply_config() -> void:
 	var config: Dictionary = spec["config"]
 	var root: Window = get_tree().root
-	Config.apply_project_settings(config, _config_result)
+	Config.apply_project_settings(config, root, _config_result)
 	Config.apply_viewport(config, root, _config_result)
 	var autoloads: Dictionary = config.get("autoloads", {})
 	for autoload_name in autoloads:
 		var node: Node = root.get_node_or_null(NodePath(str(autoload_name)))
 		if node != null:
+			if node != self and node.is_node_ready():
+				_warnings.append(("autoload '%s' ran its _ready() before BenchRunner; values it read there " +
+					"are the old ones (move BenchRunner to the top of the autoload list)") % str(autoload_name))
 			Config.apply_autoload(str(autoload_name), node, autoloads[autoload_name], _config_result)
 		else:
 			_pending_autoloads[str(autoload_name)] = autoloads[autoload_name]
@@ -307,8 +326,10 @@ func _capture(mark_name: String, route_frame: int) -> void:
 	_pending_shots -= 1
 
 
+## Ends a run that could not start because of its spec (exit code 2).
 func _abort(message: String) -> String:
 	_problems.append(message)
+	_bad_spec = true
 	_finish()
 	return message
 
@@ -324,22 +345,29 @@ func _finish() -> void:
 	Input.use_accumulated_input = _saved_accumulated
 	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
+	if _ready_check != null:
+		_ready_check.stop_watching()
 	last_summary = build_summary()
 	var write_error: String = _write_outputs(last_summary)
 	if not write_error.is_empty():
 		push_error("BenchRunner: " + write_error)
+		exit_code = EXIT_WRITE_FAILED
+	elif _bad_spec:
+		exit_code = EXIT_BAD_SPEC
+	else:
+		exit_code = EXIT_VALID if last_summary["valid"] else EXIT_NOT_VALID
 	Config.restore(_config_result.get("restore", []))
 	phase = Phase.DONE
 	finished.emit(last_summary)
 	if spec.get("quit_when_done", true):
-		get_tree().quit(0 if last_summary["valid"] else 3)
+		get_tree().quit(exit_code)
 
 
 func build_summary() -> Dictionary:
 	var problems: Array = _problems.duplicate()
 	for e in _config_result.get("errors", []):
 		problems.append("config: " + str(e))
-	if _ms.size() < 2:
+	if _ms.size() < 2 and not _bad_spec:
 		problems.append("fewer than 2 frames were measured (is warmup_s longer than the route?)")
 	var budgets: Array = spec.get("budgets_ms", Stats.DEFAULT_BUDGETS_MS)
 	var config: Dictionary = spec.get("config", {})
@@ -355,6 +383,7 @@ func build_summary() -> Dictionary:
 		"config_name": Config.config_name(config, str(spec.get("label", "run"))),
 		"valid": problems.is_empty(),
 		"problems": problems,
+		"warnings": _warnings.duplicate(),
 		"stats": Stats.summarize(_ms),
 		"windows": Stats.windows_over_budget(_ms, float(spec.get("window_s", 5.0)), budgets),
 		"monitors": {
@@ -410,12 +439,16 @@ func _write_outputs(summary: Dictionary) -> String:
 func _fail_without_run(bad_spec: Dictionary, errors: PackedStringArray) -> void:
 	_reset()
 	spec = bad_spec
+	_bad_spec = true
 	for e in errors:
 		_problems.append(e)
 	push_error("BenchRunner: " + "; ".join(errors))
 	last_summary = build_summary()
-	_write_outputs(last_summary)
-	get_tree().quit(2)
+	var write_error: String = _write_outputs(last_summary)
+	if not write_error.is_empty():
+		push_error("BenchRunner: " + write_error)
+	exit_code = EXIT_WRITE_FAILED if not write_error.is_empty() else EXIT_BAD_SPEC
+	get_tree().quit(exit_code)
 
 
 static func _mean_int(values: PackedInt64Array) -> float:

@@ -18,9 +18,9 @@ config/icon="res://addons/bench_judge/icon.svg"
 
 [autoload]
 
-DemoSettings="*res://demo/demo_settings.gd"
-BenchRecorder="*res://addons/bench_judge/runtime/bench_recorder.gd"
 BenchRunner="*res://addons/bench_judge/runtime/bench_runner.gd"
+BenchRecorder="*res://addons/bench_judge/runtime/bench_recorder.gd"
+DemoSettings="*res://demo/demo_settings.gd"
 
 [display]
 
