@@ -1,0 +1,20 @@
+# Godot editor cache and exports
+.godot/
+/android/
+*.translation
+export_presets.cfg
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Benchmark output written outside user:// by hand
+bench/sessions/
+bench/out/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
