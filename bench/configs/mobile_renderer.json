@@ -1,0 +1,7 @@
+{
+	"name": "mobile renderer",
+	"cmdline": [
+		"--rendering-method",
+		"mobile"
+	]
+}

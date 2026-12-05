@@ -1,0 +1,8 @@
+{
+	"name": "grid 16",
+	"autoloads": {
+		"DemoSettings": {
+			"grid_size": 16
+		}
+	}
+}

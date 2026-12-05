@@ -1,0 +1,6 @@
+{
+	"name": "half resolution 3D",
+	"viewport": {
+		"scaling_3d_scale": 0.5
+	}
+}

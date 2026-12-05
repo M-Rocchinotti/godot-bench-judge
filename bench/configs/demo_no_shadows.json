@@ -1,0 +1,8 @@
+{
+	"name": "no shadows",
+	"autoloads": {
+		"DemoSettings": {
+			"shadows": false
+		}
+	}
+}

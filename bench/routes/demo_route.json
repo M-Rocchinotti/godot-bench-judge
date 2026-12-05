@@ -1,0 +1,2829 @@
+{
+	"format": "bench-judge-route",
+	"version": 1,
+	"physics_ticks_per_second": 60,
+	"length_frames": 660,
+	"ready": {
+		"mode": "signal",
+		"node": "/root/Demo",
+		"signal": "world_ready",
+		"timeout_s": 60
+	},
+	"meta": {
+		"note": "hand-written demo route: forward, turn right, strafe, rise",
+		"window_size": [
+			1280,
+			720
+		]
+	},
+	"marks": [
+		{
+			"frame": 120,
+			"name": "start"
+		},
+		{
+			"frame": 330,
+			"name": "turned"
+		},
+		{
+			"frame": 600,
+			"name": "above"
+		}
+	],
+	"events": [
+		{
+			"frame": 0,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 87,
+				"physical_keycode": 87,
+				"key_label": 87,
+				"unicode": 119,
+				"pressed": true,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 240,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 87,
+				"physical_keycode": 87,
+				"key_label": 87,
+				"unicode": 0,
+				"pressed": false,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 240,
+			"event": {
+				"class": "InputEventMouseButton",
+				"device": 0,
+				"button_index": 2,
+				"button_mask": 2,
+				"pressed": true,
+				"double_click": false,
+				"factor": 1.0,
+				"position": [
+					640.0,
+					360.0
+				],
+				"global_position": [
+					640.0,
+					360.0
+				],
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 241,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					643.0,
+					360.0
+				],
+				"global_position": [
+					643.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 242,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					646.0,
+					360.0
+				],
+				"global_position": [
+					646.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 243,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					649.0,
+					360.0
+				],
+				"global_position": [
+					649.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 244,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					652.0,
+					360.0
+				],
+				"global_position": [
+					652.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 245,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					655.0,
+					360.0
+				],
+				"global_position": [
+					655.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 246,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					658.0,
+					360.0
+				],
+				"global_position": [
+					658.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 247,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					661.0,
+					360.0
+				],
+				"global_position": [
+					661.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 248,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					664.0,
+					360.0
+				],
+				"global_position": [
+					664.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 249,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					667.0,
+					360.0
+				],
+				"global_position": [
+					667.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 250,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					670.0,
+					360.0
+				],
+				"global_position": [
+					670.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 251,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					673.0,
+					360.0
+				],
+				"global_position": [
+					673.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 252,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					676.0,
+					360.0
+				],
+				"global_position": [
+					676.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 253,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					679.0,
+					360.0
+				],
+				"global_position": [
+					679.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 254,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					682.0,
+					360.0
+				],
+				"global_position": [
+					682.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 255,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					685.0,
+					360.0
+				],
+				"global_position": [
+					685.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 256,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					688.0,
+					360.0
+				],
+				"global_position": [
+					688.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 257,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					691.0,
+					360.0
+				],
+				"global_position": [
+					691.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 258,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					694.0,
+					360.0
+				],
+				"global_position": [
+					694.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 259,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					697.0,
+					360.0
+				],
+				"global_position": [
+					697.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 260,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					700.0,
+					360.0
+				],
+				"global_position": [
+					700.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 261,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					703.0,
+					360.0
+				],
+				"global_position": [
+					703.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 262,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					706.0,
+					360.0
+				],
+				"global_position": [
+					706.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 263,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					709.0,
+					360.0
+				],
+				"global_position": [
+					709.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 264,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					712.0,
+					360.0
+				],
+				"global_position": [
+					712.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 265,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					715.0,
+					360.0
+				],
+				"global_position": [
+					715.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 266,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					718.0,
+					360.0
+				],
+				"global_position": [
+					718.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 267,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					721.0,
+					360.0
+				],
+				"global_position": [
+					721.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 268,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					724.0,
+					360.0
+				],
+				"global_position": [
+					724.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 269,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					727.0,
+					360.0
+				],
+				"global_position": [
+					727.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 270,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					730.0,
+					360.0
+				],
+				"global_position": [
+					730.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 271,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					733.0,
+					360.0
+				],
+				"global_position": [
+					733.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 272,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					736.0,
+					360.0
+				],
+				"global_position": [
+					736.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 273,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					739.0,
+					360.0
+				],
+				"global_position": [
+					739.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 274,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					742.0,
+					360.0
+				],
+				"global_position": [
+					742.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 275,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					745.0,
+					360.0
+				],
+				"global_position": [
+					745.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 276,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					748.0,
+					360.0
+				],
+				"global_position": [
+					748.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 277,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					751.0,
+					360.0
+				],
+				"global_position": [
+					751.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 278,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					754.0,
+					360.0
+				],
+				"global_position": [
+					754.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 279,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					757.0,
+					360.0
+				],
+				"global_position": [
+					757.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 280,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					760.0,
+					360.0
+				],
+				"global_position": [
+					760.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 281,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					763.0,
+					360.0
+				],
+				"global_position": [
+					763.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 282,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					766.0,
+					360.0
+				],
+				"global_position": [
+					766.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 283,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					769.0,
+					360.0
+				],
+				"global_position": [
+					769.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 284,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					772.0,
+					360.0
+				],
+				"global_position": [
+					772.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 285,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					775.0,
+					360.0
+				],
+				"global_position": [
+					775.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 286,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					778.0,
+					360.0
+				],
+				"global_position": [
+					778.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 287,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					781.0,
+					360.0
+				],
+				"global_position": [
+					781.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 288,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					784.0,
+					360.0
+				],
+				"global_position": [
+					784.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 289,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					787.0,
+					360.0
+				],
+				"global_position": [
+					787.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 290,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					790.0,
+					360.0
+				],
+				"global_position": [
+					790.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 291,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					793.0,
+					360.0
+				],
+				"global_position": [
+					793.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 292,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					796.0,
+					360.0
+				],
+				"global_position": [
+					796.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 293,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					799.0,
+					360.0
+				],
+				"global_position": [
+					799.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 294,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					802.0,
+					360.0
+				],
+				"global_position": [
+					802.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 295,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					805.0,
+					360.0
+				],
+				"global_position": [
+					805.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 296,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					808.0,
+					360.0
+				],
+				"global_position": [
+					808.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 297,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					811.0,
+					360.0
+				],
+				"global_position": [
+					811.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 298,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					814.0,
+					360.0
+				],
+				"global_position": [
+					814.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 299,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					817.0,
+					360.0
+				],
+				"global_position": [
+					817.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 300,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					820.0,
+					360.0
+				],
+				"global_position": [
+					820.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 301,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					823.0,
+					360.0
+				],
+				"global_position": [
+					823.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 302,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					826.0,
+					360.0
+				],
+				"global_position": [
+					826.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 303,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					829.0,
+					360.0
+				],
+				"global_position": [
+					829.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 304,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					832.0,
+					360.0
+				],
+				"global_position": [
+					832.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 305,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					835.0,
+					360.0
+				],
+				"global_position": [
+					835.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 306,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					838.0,
+					360.0
+				],
+				"global_position": [
+					838.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 307,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					841.0,
+					360.0
+				],
+				"global_position": [
+					841.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 308,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					844.0,
+					360.0
+				],
+				"global_position": [
+					844.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 309,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					847.0,
+					360.0
+				],
+				"global_position": [
+					847.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 310,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					850.0,
+					360.0
+				],
+				"global_position": [
+					850.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 311,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					853.0,
+					360.0
+				],
+				"global_position": [
+					853.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 312,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					856.0,
+					360.0
+				],
+				"global_position": [
+					856.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 313,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					859.0,
+					360.0
+				],
+				"global_position": [
+					859.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 314,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					862.0,
+					360.0
+				],
+				"global_position": [
+					862.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 315,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					865.0,
+					360.0
+				],
+				"global_position": [
+					865.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 316,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					868.0,
+					360.0
+				],
+				"global_position": [
+					868.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 317,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					871.0,
+					360.0
+				],
+				"global_position": [
+					871.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 318,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					874.0,
+					360.0
+				],
+				"global_position": [
+					874.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 319,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					877.0,
+					360.0
+				],
+				"global_position": [
+					877.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 320,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					880.0,
+					360.0
+				],
+				"global_position": [
+					880.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 321,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					883.0,
+					360.0
+				],
+				"global_position": [
+					883.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 322,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					886.0,
+					360.0
+				],
+				"global_position": [
+					886.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 323,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					889.0,
+					360.0
+				],
+				"global_position": [
+					889.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 324,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					892.0,
+					360.0
+				],
+				"global_position": [
+					892.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 325,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					895.0,
+					360.0
+				],
+				"global_position": [
+					895.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 326,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					898.0,
+					360.0
+				],
+				"global_position": [
+					898.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 327,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					901.0,
+					360.0
+				],
+				"global_position": [
+					901.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 328,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					904.0,
+					360.0
+				],
+				"global_position": [
+					904.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 329,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					907.0,
+					360.0
+				],
+				"global_position": [
+					907.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 330,
+			"event": {
+				"class": "InputEventMouseMotion",
+				"device": 0,
+				"button_mask": 2,
+				"position": [
+					910.0,
+					360.0
+				],
+				"global_position": [
+					910.0,
+					360.0
+				],
+				"relative": [
+					3.0,
+					0.0
+				],
+				"velocity": [
+					180.0,
+					0.0
+				],
+				"pressure": 0.0,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 331,
+			"event": {
+				"class": "InputEventMouseButton",
+				"device": 0,
+				"button_index": 2,
+				"button_mask": 0,
+				"pressed": false,
+				"double_click": false,
+				"factor": 1.0,
+				"position": [
+					910.0,
+					360.0
+				],
+				"global_position": [
+					910.0,
+					360.0
+				],
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 340,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 68,
+				"physical_keycode": 68,
+				"key_label": 68,
+				"unicode": 100,
+				"pressed": true,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 460,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 68,
+				"physical_keycode": 68,
+				"key_label": 68,
+				"unicode": 0,
+				"pressed": false,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 470,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 87,
+				"physical_keycode": 87,
+				"key_label": 87,
+				"unicode": 119,
+				"pressed": true,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 500,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 69,
+				"physical_keycode": 69,
+				"key_label": 69,
+				"unicode": 101,
+				"pressed": true,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 560,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 69,
+				"physical_keycode": 69,
+				"key_label": 69,
+				"unicode": 0,
+				"pressed": false,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		},
+		{
+			"frame": 620,
+			"event": {
+				"class": "InputEventKey",
+				"device": 0,
+				"keycode": 87,
+				"physical_keycode": 87,
+				"key_label": 87,
+				"unicode": 0,
+				"pressed": false,
+				"echo": false,
+				"shift_pressed": false,
+				"ctrl_pressed": false,
+				"alt_pressed": false,
+				"meta_pressed": false
+			}
+		}
+	]
+}
