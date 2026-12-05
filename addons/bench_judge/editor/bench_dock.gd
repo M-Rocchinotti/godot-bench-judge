@@ -320,7 +320,9 @@ func _on_record_pressed() -> void:
 	_save_state()
 	var args := PackedStringArray(["--path", _project_dir(), "--",
 		"--bench-record=" + ProjectSettings.globalize_path(route_path),
-		"--bench-ready=" + (ready_text if not ready_text.is_empty() else "none")])
+		"--bench-ready=" + (ready_text if not ready_text.is_empty() else "none"),
+		# The same frame pacing as the runs (Spec.DEFAULTS: vsync off, no limit).
+		"--bench-vsync=off", "--bench-max-fps=0"])
 	_pid = _start_game(args)
 	if _pid == -1:
 		_status("Could not start the game.")

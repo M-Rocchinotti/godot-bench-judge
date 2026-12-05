@@ -3,9 +3,14 @@ extends Node
 ##
 ## Starts when the game is launched with
 ##     --bench-record=<route path> [--bench-ready=<ready condition>]
+##     [--bench-vsync=on|off] [--bench-max-fps=<N>]
 ## (after the "--" that separates engine and user arguments), or when
 ## start_recording() is called from code. Recording begins on the first
 ## physics tick after the ready condition (see bench_ready.gd) is met.
+## Without --bench-vsync and --bench-max-fps the project's own vsync and
+## frame limit are used. BenchRunner turns vsync off and leaves the frame
+## rate open by default, so record with --bench-vsync=off (the editor dock
+## does) to record under the same frame pacing as the replay.
 ##
 ## While recording: F7 adds a mark (the runner saves a screenshot there),
 ## F8 stops and saves. Closing the window also saves.
@@ -54,8 +59,31 @@ func _ready() -> void:
 	var parsed: Dictionary = Ready.parse(ready_text if not ready_text.is_empty() else "none")
 	if not str(parsed["error"]).is_empty():
 		push_error("BenchRecorder: --bench-ready: %s (recording starts at once)" % parsed["error"])
+	var pacing_error: String = apply_frame_pacing(Spec.find_arg(args, "--bench-vsync="), Spec.find_arg(args, "--bench-max-fps="))
+	if not pacing_error.is_empty():
+		push_error("BenchRecorder: " + pacing_error)
 	_quit_after = true
 	start_recording(path, parsed["ready"])
+
+
+## Applies --bench-vsync ("on", "off" or "" = leave as is) and
+## --bench-max-fps (a whole number >= 0, or "" = leave as is).
+## Returns "" or what was wrong; nothing is changed for a bad value.
+static func apply_frame_pacing(vsync_text: String, max_fps_text: String) -> String:
+	var errors := PackedStringArray()
+	if not vsync_text.is_empty() and vsync_text != "on" and vsync_text != "off":
+		errors.append("--bench-vsync must be 'on' or 'off', not '%s'" % vsync_text)
+	if not max_fps_text.is_empty() and (not max_fps_text.is_valid_int() or max_fps_text.to_int() < 0):
+		errors.append("--bench-max-fps must be a whole number >= 0, not '%s'" % max_fps_text)
+	if not errors.is_empty():
+		return "; ".join(errors)
+	if vsync_text == "off":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	elif vsync_text == "on":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
+	if not max_fps_text.is_empty():
+		Engine.max_fps = max_fps_text.to_int()
+	return ""
 
 
 ## Starts recording to path. ready_config is a ready condition dictionary.
@@ -70,9 +98,12 @@ func start_recording(path: String, ready_config: Dictionary = {"mode": "none"}) 
 		"recorded_at": Time.get_datetime_string_from_system(),
 		"engine": str(Engine.get_version_info().get("string", "")),
 		"window_size": [window_size.x, window_size.y],
+		"vsync": DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED,
+		"max_fps": Engine.max_fps,
 	}
 	_path = path
 	_ready_check = Ready.new(ready_config)
+	_ready_check.watch(get_tree())
 	_started = false
 	_frame = 0
 	_last_usec = 0
@@ -107,6 +138,7 @@ func stop_recording() -> Error:
 	if get_window().window_input.is_connected(_on_window_input):
 		get_window().window_input.disconnect(_on_window_input)
 	Input.use_accumulated_input = _saved_accumulated
+	_ready_check.stop_watching()
 	_route.length_frames = maxi(_route.length_frames, _frame)
 	var err: Error = _route.save_file(_path)
 	if err == OK:
