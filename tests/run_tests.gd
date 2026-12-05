@@ -17,6 +17,7 @@ const Spec = preload("res://addons/bench_judge/core/bench_spec.gd")
 const Ready = preload("res://addons/bench_judge/core/bench_ready.gd")
 const Results = preload("res://addons/bench_judge/core/bench_results.gd")
 const Runner = preload("res://addons/bench_judge/runtime/bench_runner.gd")
+const Recorder = preload("res://addons/bench_judge/runtime/bench_recorder.gd")
 
 const TMP_DIR := "user://bench_tests"
 const E2E_DEADLINE_S := 30.0
@@ -43,6 +44,7 @@ var _failures: int = 0
 var _test_name: String = ""
 var _runner: Runner = null
 var _e2e_target: Node = null
+var _e2e_early: Node = null
 var _e2e_started_ms: int = 0
 var _done: bool = false
 
@@ -63,14 +65,15 @@ func _init() -> void:
 		_test_spec,
 		_test_ready,
 		_test_results,
+		_test_recorder_pacing,
 	]
 	for test in tests:
 		_test_name = str(test.get_method())
 		test.call()
 	print("unit tests: %d checks, %d failed" % [_checks, _failures])
-	# The end-to-end test needs frames to run, so it starts from a timer.
-	_test_name = "_test_runner_end_to_end"
-	create_timer(0.1).timeout.connect(_start_end_to_end)
+	# These need the root window inside the tree (node_added, get_tree()),
+	# which it is only after _init(), so they start from a timer.
+	create_timer(0.1).timeout.connect(_start_tree_tests)
 	create_timer(E2E_DEADLINE_S).timeout.connect(_on_deadline)
 
 
@@ -476,6 +479,13 @@ func _test_config() -> void:
 	_check(not str(Config.parse_text("{bad")["error"]).is_empty(), "bad JSON")
 	_check(not str(Config.parse_text("[1, 2]")["error"]).is_empty(), "JSON must be an object")
 	_check(not str(Config.parse_text("{\"bogus\": 1}")["error"]).is_empty(), "parse_text validates")
+	var example_count: int = 0
+	for file_name in DirAccess.get_files_at("res://bench/configs"):
+		if file_name.ends_with(".json"):
+			example_count += 1
+			var example: Dictionary = Config.parse_text(FileAccess.get_file_as_string("res://bench/configs/" + file_name))
+			_eq(example["error"], "", "example config " + file_name)
+	_check(example_count >= 6, "example configs found")
 
 	var as_int: Variant = Config.coerce(2.0, 5)
 	_eq(typeof(as_int), TYPE_INT, "float to int")
@@ -491,28 +501,61 @@ func _test_config() -> void:
 	_eq(Config.coerce(7, "x"), "7", "number to String")
 	_eq(Config.coerce("x", 5), "x", "impossible conversion is left alone")
 
+	_eq(Config.value_problem(2.0, 5), "", "a whole float is fine for an int")
+	_check(Config.value_problem(1.7, 5).contains("whole number"), "a fraction is refused for an int")
+	_eq(Config.value_problem(1.7, 0.5), "", "a fraction is fine for a float")
+	_check(Config.is_engine_setting("rendering/renderer/rendering_method"), "engine category")
+	_check(not Config.is_engine_setting("my_game/graphics/shadows"), "the game's own category")
+	var startup_only: PackedStringArray = Config.validate({"project_settings": {"rendering/renderer/rendering_method": "mobile"}})
+	_eq(startup_only.size(), 1, "startup-only engine setting refused by validate")
+	_check(startup_only[0].contains("startup-only"), "refusal says why: " + str(startup_only))
+	_eq(Config.validate({"project_settings": {"rendering/anti_aliasing/quality/msaa_3d": 2}}).size(), 0,
+		"engine setting with a live target passes validate")
+
 	var target := Node.new()
 	target.set_script(_make_script("extends Node\nvar speed: int = 3\nvar label: String = \"a\"\nvar factor: float = 1.0\n"))
 	target.name = "BenchTestAutoload"
 	root.add_child(target)
-	var setting := "physics/common/physics_ticks_per_second"
-	var ticks_before: Variant = ProjectSettings.get_setting(setting)
+	# Project settings must change the live objects, not just ProjectSettings:
+	# the engine reads these settings only at start-up.
+	var msaa_before: int = root.msaa_3d
+	var steps_before: int = Engine.max_physics_steps_per_frame
+	var custom := "bench_judge_test/custom/level"
+	ProjectSettings.set_setting(custom, 1)
 	var config := {
 		"autoloads": {"BenchTestAutoload": {"speed": 7.0, "label": "b", "factor": 2}},
-		"project_settings": {setting: 30.0},
+		"project_settings": {
+			"rendering/anti_aliasing/quality/msaa_3d": 2,
+			"physics/common/max_physics_steps_per_frame": 3,
+			custom: 4,
+		},
 	}
 	var result: Dictionary = Config.apply(config, root)
 	_eq(result["errors"].size(), 0, "apply errors " + str(result["errors"]))
-	_eq(result["applied"].size(), 4, "four overrides applied")
+	_eq(result["applied"].size(), 6, "six overrides applied")
 	_eq(typeof(target.get("speed")), TYPE_INT, "int property stays int")
 	_eq(target.get("speed"), 7, "autoload int property")
 	_eq(target.get("label"), "b", "autoload String property")
 	_near(target.get("factor"), 2.0, 1e-12, "autoload float property")
-	_eq(ProjectSettings.get_setting(setting), 30, "project setting")
+	_eq(root.msaa_3d, Viewport.MSAA_4X, "msaa_3d setting reached the root viewport")
+	_eq(Engine.max_physics_steps_per_frame, 3, "physics steps setting reached Engine")
+	_eq(ProjectSettings.get_setting(custom), 4, "the game's own setting is stored")
+	_check(str(result["applied"]).contains("(viewport.msaa_3d)"), "applied names the live target")
 	Config.restore(result["restore"])
 	_eq(target.get("speed"), 3, "restore autoload")
-	_eq(ProjectSettings.get_setting(setting), ticks_before, "restore project setting")
+	_eq(root.msaa_3d, msaa_before, "restore viewport msaa")
+	_eq(Engine.max_physics_steps_per_frame, steps_before, "restore physics steps")
+	_eq(ProjectSettings.get_setting(custom), 1, "restore the game's own setting")
+	ProjectSettings.clear(custom)
 
+	var fraction: Dictionary = Config.apply({"viewport": {"msaa_3d": 1.7}}, root)
+	_eq(fraction["applied"].size(), 0, "a fractional int is not applied")
+	_check(str(fraction["errors"]).contains("whole number"), "a fractional int is an error: " + str(fraction["errors"]))
+	_eq(root.msaa_3d, msaa_before, "a fractional int leaves the viewport alone")
+	var ticks_before: int = Engine.physics_ticks_per_second
+	var startup: Dictionary = Config.apply({"project_settings": {"physics/common/physics_ticks_per_second": 30}}, root)
+	_check(str(startup["errors"]).contains("startup-only"), "startup-only setting refused by apply")
+	_eq(Engine.physics_ticks_per_second, ticks_before, "refused setting changes nothing")
 	_check(Config.apply({"autoloads": {"NoSuchAutoload": {"x": 1}}}, root)["errors"].size() == 1, "missing autoload")
 	_check(Config.apply({"autoloads": {"BenchTestAutoload": {"nope": 1}}}, root)["errors"].size() == 1, "missing property")
 	_check(Config.apply({"project_settings": {"no/such/setting": 1}}, root)["errors"].size() == 1, "missing setting")
@@ -608,6 +651,7 @@ func _test_ready() -> void:
 	emitter.free()
 
 
+
 # --- results -----------------------------------------------------------------------
 
 func _write_summary(dir: String, label: String, mean_ms: float, valid: bool) -> void:
@@ -663,6 +707,101 @@ func _test_results() -> void:
 	_check(not empty_run["valid"] and empty_run["source"] == "", "folder without results")
 	var none: Dictionary = Results.judge_runs([], [])
 	_eq(none["verdict"], "NEED MORE RUNS", "no runs")
+	_eq(result["pairs"], 4, "session pairs by run number (A-10 has no B-10)")
+
+	_eq(Results.run_number("A-12"), 12, "run number")
+	_eq(Results.run_number("run3"), 3, "run number without a dash")
+	_eq(Results.run_number("baseline"), -1, "no run number")
+	# Pairs go by run number: with A-2 not valid, B-3 must meet A-3, not A-2's slot.
+	var pa: Array = [
+		{"label": "A-1", "number": 1, "value": 10.0, "valid": true},
+		{"label": "A-2", "number": 2, "value": 0.0, "valid": false},
+		{"label": "A-3", "number": 3, "value": 10.0, "valid": true},
+	]
+	var pb: Array = [
+		{"label": "B-1", "number": 1, "value": 9.0, "valid": true},
+		{"label": "B-2", "number": 2, "value": 9.0, "valid": true},
+		{"label": "B-3", "number": 3, "value": 11.0, "valid": true},
+	]
+	_eq(Results.pair_runs(pa, pb), {"pairs": 2, "wins_b": 1}, "pairs skip an invalid run instead of shifting")
+	for run in pa + pb:
+		run["problems"] = [] if run["valid"] else ["ready: timed out"]
+		run["windows"] = {}
+	var paired: Dictionary = Results.judge_runs(pa, pb)
+	_eq([paired["pairs"], paired["wins_b"]], [2, 1], "judge_runs reports pairs by run number")
+	for name in ["run10", "run2"]:
+		_write_text(TMP_DIR.path_join("csv_only").path_join(name).path_join("frames.csv"), "ms\n10\n10\n")
+	var ordered: PackedStringArray = Results.run_dirs(TMP_DIR.path_join("csv_only"))
+	_eq(Array(ordered).map(func(d: String) -> String: return d.get_file()), ["run1", "run2", "run10"],
+		"run_dirs in natural order")
+
+
+# --- tests that need the tree ---------------------------------------------------------
+
+func _start_tree_tests() -> void:
+	for test in [_test_ready_early_signal, _test_runner_exit_codes]:
+		_test_name = str(test.get_method())
+		test.call()
+	print("tree tests done: %d checks, %d failed" % [_checks, _failures])
+	_test_name = "_test_runner_end_to_end"
+	_start_end_to_end()
+
+
+func _test_ready_early_signal() -> void:
+	# A node that emits in its own _ready(), as a game does after loading
+	# synchronously. watch() must connect before that _ready() runs.
+	var early_source := "extends Node\nsignal world_ready\nfunc _ready() -> void:\n\tworld_ready.emit()\n"
+	var early := Ready.new({"mode": "signal", "node": "/root/BenchEarlyEmitter", "signal": "world_ready", "timeout_s": 1.0})
+	early.watch(self)
+	_check(node_added.is_connected(early._on_node_added), "watch() waits for the node to enter the tree")
+	var early_node := Node.new()
+	early_node.set_script(_make_script(early_source))
+	early_node.name = "BenchEarlyEmitter"
+	root.add_child(early_node)
+	_eq(early.update(16.0, self), Ready.State.READY, "signal emitted in _ready() is seen")
+	_check(not node_added.is_connected(early._on_node_added), "watching stops once ready")
+	var late := Ready.new({"mode": "signal", "node": "BenchEarlyEmitter2", "signal": "world_ready", "timeout_s": 0.05})
+	var late_node := Node.new()
+	late_node.set_script(_make_script(early_source))
+	late_node.name = "BenchEarlyEmitter2"
+	root.add_child(late_node)
+	late.watch(self)  # too late: the node already emitted
+	_eq(late.update(30.0, self), Ready.State.WAITING, "a missed signal is not invented")
+	_eq(late.update(30.0, self), Ready.State.TIMEOUT, "a missed signal times out")
+	for n in [early_node, late_node]:
+		root.remove_child(n)
+		n.free()
+
+
+
+func _test_runner_exit_codes() -> void:
+	var runner: Runner = Runner.new()
+	runner.name = "BenchRunnerExitCodes"
+	root.add_child(runner)
+	var bad_route: String = runner.start({"route": TMP_DIR.path_join("no_such_route.json"),
+		"out_dir": TMP_DIR.path_join("exit/bad_route"), "quit_when_done": false})
+	_check(not bad_route.is_empty(), "missing route is refused")
+	_eq(runner.exit_code, Runner.EXIT_BAD_SPEC, "missing route exits as a bad spec")
+	_check(FileAccess.file_exists(TMP_DIR.path_join("exit/bad_route/summary.json")), "a bad spec still writes a summary")
+	# out_dir below a file cannot be created, so nothing can be written.
+	_write_text(TMP_DIR.path_join("exit/blocker"), "x")
+	runner.start({"route": TMP_DIR.path_join("no_such_route.json"),
+		"out_dir": TMP_DIR.path_join("exit/blocker/out"), "quit_when_done": false})
+	_eq(runner.exit_code, Runner.EXIT_WRITE_FAILED, "unwritable output has its own exit code")
+	root.remove_child(runner)
+	runner.free()
+
+
+func _test_recorder_pacing() -> void:
+	var fps_before: int = Engine.max_fps
+	_eq(Recorder.apply_frame_pacing("", ""), "", "no pacing options")
+	_check(Recorder.apply_frame_pacing("maybe", "").contains("--bench-vsync"), "bad vsync value")
+	_check(Recorder.apply_frame_pacing("", "-5").contains("--bench-max-fps"), "negative max fps")
+	_check(Recorder.apply_frame_pacing("off", "abc").contains("--bench-max-fps"), "max fps must be a number")
+	_eq(Engine.max_fps, fps_before, "bad options change nothing")
+	_eq(Recorder.apply_frame_pacing("off", "144"), "", "good pacing options")
+	_eq(Engine.max_fps, 144, "max fps applied")
+	Engine.max_fps = fps_before
 
 
 # --- end to end ----------------------------------------------------------------------
@@ -679,6 +818,12 @@ func _start_end_to_end() -> void:
 	route.length_frames = 6
 	var route_path: String = TMP_DIR.path_join("e2e/route.json")
 	_check(route.save_file(route_path) == OK, "save e2e route")
+	# An autoload that is ready before the runner starts: the override still
+	# lands, but the summary must warn that its _ready() saw the old value.
+	_e2e_early = Node.new()
+	_e2e_early.set_script(_make_script("extends Node\nvar value: int = 1\n"))
+	_e2e_early.name = "BenchE2EEarly"
+	root.add_child(_e2e_early)
 	_runner = Runner.new()
 	_runner.name = "BenchRunnerUnderTest"
 	root.add_child(_runner)
@@ -686,7 +831,10 @@ func _start_end_to_end() -> void:
 		"route": route_path,
 		"out_dir": TMP_DIR.path_join("e2e/out"),
 		"label": "E2E",
-		"config": {"name": "e2e", "autoloads": {"BenchE2ETarget": {"value": 5}}},
+		"config": {"name": "e2e", "autoloads": {"BenchE2ETarget": {"value": 5}, "BenchE2EEarly": {"value": 2}},
+			"viewport": {"msaa_3d": 1}},
+		# The scene below emits this in its own _ready().
+		"ready": "signal:/root/BenchE2EScene:world_ready:5",
 		"warmup_s": 0.0,
 		"tail_s": 0.1,
 		"quit_when_done": false,
@@ -699,6 +847,10 @@ func _start_end_to_end() -> void:
 	_e2e_target.name = "BenchE2ETarget"
 	root.add_child(_e2e_target)
 	_eq(_e2e_target.get("value"), 5, "late autoload got its override")
+	var scene := Node.new()
+	scene.set_script(_make_script("extends Node\nsignal world_ready\nfunc _ready() -> void:\n\tworld_ready.emit()\n"))
+	scene.name = "BenchE2EScene"
+	root.add_child(scene)
 	_e2e_started_ms = Time.get_ticks_msec()
 	_runner.finished.connect(_on_runner_finished)
 
@@ -710,6 +862,13 @@ func _on_runner_finished(summary: Dictionary) -> void:
 	_eq(summary["config_name"], "e2e", "e2e config name")
 	_check(str(summary["config_applied"]).contains("BenchE2ETarget.value = 5"), "e2e override recorded")
 	_eq(_e2e_target.get("value"), 1, "e2e override restored at the end")
+	_eq(_runner.exit_code, Runner.EXIT_VALID, "e2e exit code")
+	_eq(summary["ready"]["mode"], "signal", "e2e ready by signal")
+	_check(not summary["ready"]["timed_out"], "e2e signal emitted in _ready() was seen")
+	_check(str(summary["warnings"]).contains("BenchE2EEarly"), "e2e warns about an autoload ready before the runner")
+	_check(not str(summary["warnings"]).contains("BenchE2ETarget"), "e2e no warning for a later autoload")
+	_check(str(summary["config_applied"]).contains("viewport.msaa_3d = 1"), "e2e viewport override recorded")
+	_eq(root.msaa_3d, Viewport.MSAA_DISABLED, "e2e viewport restored")
 	_check(Input.is_physical_key_pressed(KEY_W), "e2e replayed key reached Input")
 	var out: String = TMP_DIR.path_join("e2e/out")
 	var csv: Dictionary = Csv.read_file(out.path_join("frames.csv"))
