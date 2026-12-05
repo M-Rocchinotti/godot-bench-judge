@@ -1,0 +1,21 @@
+# The addon itself is GDScript. Python is only used for the helper checks in
+# tests/ (standard library only), so there is no package or console script.
+[project]
+name = "godot-bench-judge-tools"
+version = "0.1.0"
+description = "Test helpers for the Bench Judge Godot addon: a GDScript static check and a Python reference of its statistics."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
