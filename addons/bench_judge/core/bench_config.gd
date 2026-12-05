@@ -11,18 +11,54 @@ extends RefCounted
 ##       "cmdline": ["--rendering-method", "mobile"]
 ##     }
 ##
-## "project_settings" are set with ProjectSettings.set_setting(). Settings
-## that the engine reads only at start-up (renderer, driver, window) do not
-## change this way: pass those as engine arguments in "cmdline", which the
-## editor dock puts on the command line when it starts the game.
+## Most engine settings in ProjectSettings are read once at start-up, so
+## changing them later does nothing. "project_settings" therefore accepts an
+## engine setting only if it has a live counterpart (see LIVE_SETTINGS): the
+## value is set on that live object (the root Viewport or Engine) and read
+## back from there. Other engine settings are refused; pass those as engine
+## arguments in "cmdline", or set the live object through "viewport" or
+## "autoloads". The game's own settings (keys outside the engine's
+## categories) are stored with ProjectSettings.set_setting(); they only
+## matter if the game reads them after BenchRunner has started.
 ## "autoloads" sets properties on autoload nodes (/root/<Name>).
 ## "viewport" sets properties on the root Viewport.
 ##
 ## Every override is checked: an unknown setting, autoload or property is an
-## error, and a value that does not read back as set is an error too, so a
+## error, a fractional number for a whole-number property is an error, and a
+## value that does not read back from the live object is an error too, so a
 ## switch that silently does nothing cannot pass as a result.
 
 const SECTIONS := ["project_settings", "autoloads", "viewport"]
+
+## Engine settings that can change while the game runs: the live object
+## ("viewport" = root Viewport, "engine" = Engine) and the property that
+## really takes the value.
+const LIVE_SETTINGS := {
+	"rendering/anti_aliasing/quality/msaa_2d": ["viewport", "msaa_2d"],
+	"rendering/anti_aliasing/quality/msaa_3d": ["viewport", "msaa_3d"],
+	"rendering/anti_aliasing/quality/screen_space_aa": ["viewport", "screen_space_aa"],
+	"rendering/anti_aliasing/quality/use_taa": ["viewport", "use_taa"],
+	"rendering/anti_aliasing/quality/use_debanding": ["viewport", "use_debanding"],
+	"rendering/scaling_3d/mode": ["viewport", "scaling_3d_mode"],
+	"rendering/scaling_3d/scale": ["viewport", "scaling_3d_scale"],
+	"rendering/scaling_3d/fsr_sharpness": ["viewport", "fsr_sharpness"],
+	"rendering/textures/default_filters/texture_mipmap_bias": ["viewport", "texture_mipmap_bias"],
+	"rendering/occlusion_culling/use_occlusion_culling": ["viewport", "use_occlusion_culling"],
+	"rendering/mesh_lod/lod_change/threshold_pixels": ["viewport", "mesh_lod_threshold"],
+	"rendering/lights_and_shadows/positional_shadow/atlas_size": ["viewport", "positional_shadow_atlas_size"],
+	"rendering/lights_and_shadows/positional_shadow/atlas_16_bits": ["viewport", "positional_shadow_atlas_16_bits"],
+	"physics/common/max_physics_steps_per_frame": ["engine", "max_physics_steps_per_frame"],
+	"physics/common/physics_jitter_fix": ["engine", "physics_jitter_fix"],
+}
+
+## Top-level categories of the engine's own settings. A key in one of them
+## must be in LIVE_SETTINGS; any other key is the game's own setting.
+const ENGINE_CATEGORIES := ["application", "audio", "autoload", "compression", "debug", "display",
+	"dotnet", "editor", "editor_plugins", "filesystem", "gui", "input", "input_devices",
+	"internationalization", "layer_names", "memory", "navigation", "network", "physics",
+	"rendering", "threading", "xr"]
+
+const STARTUP_ONLY := "is a startup-only setting, use viewport/autoloads/cmdline"
 
 
 ## Parses config JSON. Returns {"config": Dictionary, "error": String}.
@@ -50,6 +86,11 @@ static func validate(config: Dictionary) -> PackedStringArray:
 	for section in SECTIONS:
 		if config.has(section) and typeof(config[section]) != TYPE_DICTIONARY:
 			errors.append("'%s' must be an object" % section)
+	if typeof(config.get("project_settings", {})) == TYPE_DICTIONARY:
+		for setting in config.get("project_settings", {}):
+			var key: String = str(setting)
+			if is_engine_setting(key) and not LIVE_SETTINGS.has(key):
+				errors.append("project setting '%s' %s" % [key, STARTUP_ONLY])
 	if typeof(config.get("autoloads", {})) == TYPE_DICTIONARY:
 		var autoloads: Dictionary = config.get("autoloads", {})
 		for autoload_name in autoloads:
@@ -82,6 +123,11 @@ static func cmdline_args(config: Dictionary) -> PackedStringArray:
 		for arg in raw:
 			out.append(str(arg))
 	return out
+
+
+## True for keys in one of the engine's own setting categories.
+static func is_engine_setting(key: String) -> bool:
+	return key.get_slice("/", 0) in ENGINE_CATEGORIES
 
 
 ## Converts a JSON value to the type of the current value. JSON has only
@@ -123,24 +169,39 @@ static func coerce(value: Variant, current: Variant) -> Variant:
 	return value
 
 
+## Returns "" or why value cannot go into a property that now holds current.
+## coerce() would cut 1.7 down to 1 for an int property, which would then
+## read back as "applied"; a typo must not pass that way.
+static func value_problem(value: Variant, current: Variant) -> String:
+	if typeof(current) == TYPE_INT and typeof(value) == TYPE_FLOAT and float(value) != floorf(float(value)):
+		return "expects a whole number, got %s" % str(value)
+	return ""
+
+
 static func _same(a: Variant, b: Variant) -> bool:
 	if typeof(a) == TYPE_FLOAT and typeof(b) == TYPE_FLOAT:
 		return is_equal_approx(a, b)
 	return typeof(a) == typeof(b) and a == b
 
 
-static func _set_checked(target: Object, prop: String, value: Variant, label: String, result: Dictionary) -> void:
+## Sets target.prop and reads it back. name is how the override appears in
+## the "applied" and "errors" lists.
+static func _set_checked(target: Object, prop: String, value: Variant, name: String, result: Dictionary) -> void:
 	if not (prop in target):
-		result["errors"].append("%s: no property '%s'" % [label, prop])
+		result["errors"].append("%s: no property '%s'" % [name, prop])
 		return
 	var before: Variant = target.get(prop)
+	var problem: String = value_problem(value, before)
+	if not problem.is_empty():
+		result["errors"].append("%s: %s" % [name, problem])
+		return
 	var wanted: Variant = coerce(value, before)
 	target.set(prop, wanted)
 	var after: Variant = target.get(prop)
 	if not _same(after, wanted):
-		result["errors"].append("%s.%s: set to %s but reads back %s" % [label, prop, str(wanted), str(after)])
+		result["errors"].append("%s: set to %s but reads back %s" % [name, str(wanted), str(after)])
 		return
-	result["applied"].append("%s.%s = %s (was %s)" % [label, prop, str(wanted), str(before)])
+	result["applied"].append("%s = %s (was %s)" % [name, str(wanted), str(before)])
 	result["restore"].append(["object", target, prop, before])
 
 
@@ -152,20 +213,34 @@ static func new_result() -> Dictionary:
 	return {"applied": [], "errors": [], "restore": []}
 
 
-static func apply_project_settings(config: Dictionary, result: Dictionary) -> void:
+## Applies "project_settings". root is the scene tree's root window, the
+## live object of the viewport settings in LIVE_SETTINGS.
+static func apply_project_settings(config: Dictionary, root: Node, result: Dictionary) -> void:
 	var settings: Dictionary = config.get("project_settings", {})
 	for setting in settings:
 		var key: String = str(setting)
 		if not ProjectSettings.has_setting(key):
 			result["errors"].append("project setting '%s' does not exist" % key)
 			continue
+		if LIVE_SETTINGS.has(key):
+			var live: Array = LIVE_SETTINGS[key]
+			var target: Object = Engine if live[0] == "engine" else root
+			if target == null:
+				result["errors"].append("project setting '%s': no root viewport" % key)
+				continue
+			_set_checked(target, live[1], settings[setting], "%s (%s.%s)" % [key, live[0], live[1]], result)
+			continue
+		if is_engine_setting(key):
+			result["errors"].append("project setting '%s' %s" % [key, STARTUP_ONLY])
+			continue
+		# The game's own setting: storing it is all that can be checked here.
 		var before: Variant = ProjectSettings.get_setting(key)
+		var problem: String = value_problem(settings[setting], before)
+		if not problem.is_empty():
+			result["errors"].append("project setting '%s': %s" % [key, problem])
+			continue
 		var wanted: Variant = coerce(settings[setting], before)
 		ProjectSettings.set_setting(key, wanted)
-		var after: Variant = ProjectSettings.get_setting(key)
-		if not _same(after, wanted):
-			result["errors"].append("project setting '%s': set to %s but reads back %s" % [key, str(wanted), str(after)])
-			continue
 		result["applied"].append("%s = %s (was %s)" % [key, str(wanted), str(before)])
 		result["restore"].append(["project_setting", key, before])
 
@@ -173,7 +248,7 @@ static func apply_project_settings(config: Dictionary, result: Dictionary) -> vo
 ## Sets the configured properties of one autoload node.
 static func apply_autoload(autoload_name: String, node: Node, props: Dictionary, result: Dictionary) -> void:
 	for prop in props:
-		_set_checked(node, str(prop), props[prop], autoload_name, result)
+		_set_checked(node, str(prop), props[prop], "%s.%s" % [autoload_name, str(prop)], result)
 
 
 static func apply_viewport(config: Dictionary, root: Node, result: Dictionary) -> void:
@@ -184,7 +259,7 @@ static func apply_viewport(config: Dictionary, root: Node, result: Dictionary) -
 		result["errors"].append("no root viewport")
 		return
 	for prop in viewport_props:
-		_set_checked(root, str(prop), viewport_props[prop], "viewport", result)
+		_set_checked(root, str(prop), viewport_props[prop], "viewport.%s" % str(prop), result)
 
 
 ## Applies a whole config at once. root is the scene tree's root window.
@@ -196,7 +271,7 @@ static func apply(config: Dictionary, root: Node) -> Dictionary:
 	result["errors"] = Array(validate(config))
 	if not result["errors"].is_empty():
 		return result
-	apply_project_settings(config, result)
+	apply_project_settings(config, root, result)
 	var autoloads: Dictionary = config.get("autoloads", {})
 	for autoload_name in autoloads:
 		var node: Node = root.get_node_or_null(NodePath(str(autoload_name))) if root != null else null
